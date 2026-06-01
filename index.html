@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Servicios Funerarios-ejemplo pagina - Puebla, Puebla</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* --- CONFIGURACIÓN VISUAL --- */
+        :root {
+            --primary-dark: #0f1014; /* Negro ligeramente azulado/profundo */
+            --secondary-dark: #18181b; 
+            --accent-gold: #D4AF37; /* Dorado Clásico */
+            --accent-gold-light: #F2D06B; /* Dorado Brillo */
+        }
+        
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--primary-dark);
+            color: #e5e5e5;
+            overflow-x: hidden; /* Evita scroll lateral */
+        }
+
+        .header-font {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* Canvas de fondo (ALMAS) - FIX: Position Fixed para que cubra todo y se quede ahí */
+        #soulCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none; /* Permite dar clic a través del canvas */
+            z-index: -1; /* Detrás de todo */
+            opacity: 0.6; /* Un poco más visible */
+        }
+
+        /* Efectos de Tarjetas */
+        .service-card {
+            transition: all 0.3s ease;
+            background-color: rgba(24, 24, 27, 0.8); /* Fondo semi-transparente para ver las almas pasar */
+            backdrop-filter: blur(5px);
+        }
+        .service-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-gold);
+            background-color: rgba(24, 24, 27, 0.95);
+        }
+
+        /* Utilidades de Texto Dorado */
+        .gold-text {
+            color: var(--accent-gold);
+            background: linear-gradient(to right, #D4AF37, #F2D06B, #D4AF37);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        /* Botón WhatsApp Flotante */
+        .whatsapp-float {
+            position: fixed;
+            width: 60px;
+            height: 60px;
+            bottom: 40px;
+            right: 40px;
+            background-color: #25d366;
+            color: #FFF;
+            border-radius: 50px;
+            text-align: center;
+            font-size: 30px;
+            box-shadow: 2px 2px 3px #999;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.3s ease;
+            text-decoration: none;
+        }
+        .whatsapp-float:hover {
+            transform: scale(1.1);
+            background-color: #20ba5a;
+        }
+        
+        /* Menú Móvil Transición */
+        #mobile-menu {
+            transition: max-height 0.3s ease-in-out;
+            max-height: 0;
+            overflow: hidden;
+        }
+        #mobile-menu.open {
+            max-height: 350px;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <canvas id="soulCanvas"></canvas>
+
+    <div id="app" class="relative flex flex-col min-h-screen">
+
+        <header class="bg-black/80 backdrop-blur-md border-b border-gray-800 sticky top-0 z-50">
+            <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center h-20">
+                    
+                    <div class="flex items-center space-x-3 group cursor-pointer" onclick="window.scrollTo(0,0)">
+                        <svg width="50" height="50" viewBox="0 0 100 100" class="flex-shrink-0 drop-shadow-lg transition-transform duration-500 group-hover:scale-110">
+                            <defs>
+                                <linearGradient id="goldGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#F2D06B;stop-opacity:1" />
+                                    <stop offset="50%" style="stop-color:#D4AF37;stop-opacity:1" />
+                                    <stop offset="100%" style="stop-color:#B8860B;stop-opacity:1" />
+                                </linearGradient>
+                            </defs>
+                            <path d="M50 15 C 35 40, 45 65, 50 75 C 55 65, 65 40, 50 15" fill="none" stroke="url(#goldGradient)" stroke-width="3" stroke-linecap="round" />
+                            <path d="M50 75 C 30 75, 15 50, 25 35 C 35 45, 45 65, 50 75" fill="none" stroke="url(#goldGradient)" stroke-width="3" stroke-linecap="round" />
+                            <path d="M50 75 C 70 75, 85 50, 75 35 C 65 45, 55 65, 50 75" fill="none" stroke="url(#goldGradient)" stroke-width="3" stroke-linecap="round" />
+                            <path d="M35 80 Q 50 90 65 80" fill="none" stroke="url(#goldGradient)" stroke-width="3" stroke-linecap="round" />
+                            <path d="M50 5 L52 10 L57 12 L52 14 L50 19 L48 14 L43 12 L48 10 Z" fill="url(#goldGradient)" />
+                            <path d="M15 35 L17 40 L22 42 L17 44 L15 49 L13 44 L8 42 L13 40 Z" fill="url(#goldGradient)" transform="scale(0.7) translate(10,10)" />
+                            <path d="M85 35 L87 40 L92 42 L87 44 L85 49 L83 44 L78 42 L83 40 Z" fill="url(#goldGradient)" transform="scale(0.7) translate(30,10)" />
+                        </svg>
+                        
+                        <div class="flex flex-col">
+                            <span class="header-font text-2xl md:text-3xl font-bold text-white tracking-wide leading-none">
+                                <span class="gold-text">Funerarios-ejemplo</span>
+                            </span>
+                            <span class="text-xs md:text-sm text-gray-400 uppercase tracking-[0.2em] mt-1">
+                                Servicios Funerarios
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="hidden md:flex space-x-8 text-sm font-medium tracking-wide uppercase items-center">
+                        <a href="#inicio" class="text-gray-300 hover:text-[#D4AF37] transition duration-300">Inicio</a>
+                        <a href="#servicios" class="text-gray-300 hover:text-[#D4AF37] transition duration-300">Servicios</a>
+                        <a href="#prevision" class="text-gray-300 hover:text-[#D4AF37] transition duration-300">Previsión</a>
+                        <a href="#catalogo" class="text-gray-300 hover:text-[#D4AF37] transition duration-300">Colección</a>
+                        <a href="#contacto" class="bg-transparent border border-[#D4AF37] text-[#D4AF37] px-5 py-2 rounded-full hover:bg-[#D4AF37] hover:text-black transition duration-300 font-semibold">
+                            Contacto
+                        </a>
+                    </div>
+
+                    <button id="mobile-menu-btn" class="md:hidden text-gray-300 hover:text-[#D4AF37] focus:outline-none">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+                    </button>
+                </div>
+
+                <div id="mobile-menu" class="md:hidden border-t border-gray-800">
+                    <div class="flex flex-col space-y-4 py-4 bg-black/95">
+                        <a href="#inicio" class="text-center text-gray-300 hover:text-[#D4AF37]">Inicio</a>
+                        <a href="#servicios" class="text-center text-gray-300 hover:text-[#D4AF37]">Servicios</a>
+                        <a href="#prevision" class="text-center text-gray-300 hover:text-[#D4AF37]">Planes a Futuro</a>
+                        <a href="#catalogo" class="text-center text-gray-300 hover:text-[#D4AF37]">Colección</a>
+                        <a href="#contacto" class="text-center text-[#D4AF37] font-bold">Solicitar Ayuda</a>
+                    </div>
+                </div>
+            </nav>
+        </header>
+
+        <section id="inicio" class="relative flex-grow flex items-center justify-center py-32 overflow-hidden">
+            <div class="relative z-10 text-center px-4 max-w-5xl mx-auto">
+                <div class="mb-6 inline-block">
+                    <span class="py-1 px-3 border border-gray-700 rounded-full text-xs uppercase tracking-widest text-gray-400 bg-black/50 backdrop-blur-sm">
+                        Puebla, Puebla • Atención Inmediata
+                    </span>
+                </div>
+                <h1 class="header-font text-5xl md:text-7xl lg:text-8xl font-bold text-white leading-tight mb-8 drop-shadow-2xl">
+                    <span class="block text-4xl md:text-6xl mb-2 font-light text-gray-300">Honrando la memoria</span>
+                    <span class="gold-text">Ejemplo funeraria</span>
+                </h1>
+                <p class="text-lg md:text-2xl text-gray-400 mb-10 max-w-2xl mx-auto font-light">
+                    Un refugio de paz y dignidad para despedir a quienes amamos. 
+                    Servicio profesional con calidez humana.
+                </p>
+                <div class="flex flex-col sm:flex-row justify-center gap-4">
+                    <a href="https://wa.me/522228762812" target="_blank" class="bg-[#25d366] text-white font-bold text-lg px-8 py-4 rounded-full hover:bg-[#20ba5a] transition duration-300 shadow-lg transform hover:scale-105 flex items-center justify-center gap-2">
+                        <i class="fab fa-whatsapp text-2xl"></i> Contacto Urgente
+                    </a>
+                    <a href="#catalogo" class="bg-transparent border border-gray-600 text-white font-medium text-lg px-8 py-4 rounded-full hover:border-[#D4AF37] hover:text-[#D4AF37] transition duration-300">
+                        Ver Catálogo
+                    </a>
+                </div>
+                
+                <div class="mt-12 bg-white/5 backdrop-blur-sm border border-white/10 p-4 rounded-lg inline-flex items-center gap-3 max-w-md mx-auto">
+                    <div class="bg-[#D4AF37] text-black p-2 rounded-full">
+                        <i class="fas fa-id-card"></i>
+                    </div>
+                    <div class="text-left">
+                        <p class="text-[#D4AF37] font-bold text-sm uppercase">Beneficio Especial</p>
+                        <p class="text-gray-300 text-sm">Descuentos exclusivos presentando tu credencial <span class="font-bold text-white">INAPAM</span>.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="servicios" class="py-24 relative">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16">
+                    <h2 class="header-font text-4xl md:text-5xl font-bold text-white mb-4">Nuestros Servicios</h2>
+                    <div class="h-1 w-24 bg-[#D4AF37] mx-auto rounded-full"></div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <div class="service-card p-8 rounded-2xl border border-gray-800">
+                        <div class="text-[#D4AF37] mb-6 text-4xl"><i class="fas fa-church"></i></div>
+                        <h3 class="text-xl font-bold text-white mb-3">Velación en Capilla</h3>
+                        <p class="text-gray-400 text-sm leading-relaxed">Espacios diseñados para la intimidad y el confort familiar, con servicio de cafetería y asistencia personal.</p>
+                    </div>
+                    
+                    <div class="service-card p-8 rounded-2xl border border-gray-800">
+                        <div class="text-[#D4AF37] mb-6 text-4xl"><i class="fas fa-fire"></i></div>
+                        <h3 class="text-xl font-bold text-white mb-3">Cremación</h3>
+                        <p class="text-gray-400 text-sm leading-relaxed">Proceso certificado y respetuoso. Contamos con una amplia variedad de urnas conmemorativas.</p>
+                    </div>
+
+                    <div id="prevision" class="service-card p-8 rounded-2xl border border-[#D4AF37] bg-gradient-to-br from-gray-900 to-black relative overflow-hidden">
+                        <div class="absolute top-0 right-0 bg-[#D4AF37] text-black text-xs font-bold px-3 py-1 rounded-bl-lg">RECOMENDADO</div>
+                        <div class="text-[#D4AF37] mb-6 text-4xl"><i class="fas fa-hands-holding-circle"></i></div>
+                        <h3 class="text-xl font-bold text-white mb-3">Planes de Previsión</h3>
+                        <p class="text-gray-400 text-sm leading-relaxed mb-4">Protege a tu familia anticipadamente. Planes congelados, transferibles y con facilidades de pago.</p>
+                        <a href="https://wa.me/5212227050257?text=Hola,%20me%20interesa%20información%20sobre%20los%20planes%20de%20previsión." class="text-[#D4AF37] text-sm font-semibold hover:underline">Solicitar Cotización &rarr;</a>
+                    </div>
+
+                    <div class="service-card p-8 rounded-2xl border border-gray-800">
+                        <div class="text-[#D4AF37] mb-6 text-4xl"><i class="fas fa-plane-departure"></i></div>
+                        <h3 class="text-xl font-bold text-white mb-3">Traslados</h3>
+                        <p class="text-gray-400 text-sm leading-relaxed">Gestión completa de traslados nacionales e internacionales. Nos ocupamos de toda la logística.</p>
+                    </div>
+
+                    <div class="service-card p-8 rounded-2xl border border-gray-800">
+                        <div class="text-[#D4AF37] mb-6 text-4xl"><i class="fas fa-file-signature"></i></div>
+                        <h3 class="text-xl font-bold text-white mb-3">Trámites Legales</h3>
+                        <p class="text-gray-400 text-sm leading-relaxed">Asesoría jurídica y gestión de certificados de defunción, permisos y documentación necesaria.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="catalogo" class="py-24 bg-black/50 relative">
+             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="header-font text-center text-4xl md:text-5xl font-bold text-white mb-16">
+                    <span class="gold-text">Colección Exclusiva</span>
+                </h2>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+                    <div class="group relative overflow-hidden rounded-xl bg-gray-900 border border-gray-800 hover:border-[#D4AF37] transition duration-500">
+                        <div class="h-64 bg-gray-800 overflow-hidden relative">
+                            <img src="https://placehold.co/600x400/111111/D4AF37?text=Madera+Caoba" alt="Ataúd Caoba" class="w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-110 transition duration-700">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-90"></div>
+                        </div>
+                        <div class="p-8 relative -mt-12">
+                            <h3 class="header-font text-2xl font-bold text-white mb-2">Modelo Imperial</h3>
+                            <p class="text-gray-400 text-sm mb-6">Acabado en madera fina de Caoba con interiores de terciopelo.</p>
+                        </div>
+                    </div>
+
+                    <div class="group relative overflow-hidden rounded-xl bg-gray-900 border border-gray-800 hover:border-[#D4AF37] transition duration-500">
+                        <div class="h-64 bg-gray-800 overflow-hidden relative">
+                            <img src="https://placehold.co/600x400/222222/C0C0C0?text=Metal+Plata" alt="Ataúd Metal" class="w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-110 transition duration-700">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-90"></div>
+                        </div>
+                        <div class="p-8 relative -mt-12">
+                            <h3 class="header-font text-2xl font-bold text-white mb-2">Modelo Celestial</h3>
+                            <p class="text-gray-400 text-sm mb-6">Diseño metálico contemporáneo con acabados en plata pulida.</p>
+                        </div>
+                    </div>
+
+                    <div class="group relative overflow-hidden rounded-xl bg-gray-900 border border-gray-800 hover:border-[#D4AF37] transition duration-500">
+                        <div class="h-64 bg-gray-800 overflow-hidden relative">
+                            <img src="https://placehold.co/600x400/111111/ffffff?text=Urna+Mármol" alt="Urna Mármol" class="w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-110 transition duration-700">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-90"></div>
+                        </div>
+                        <div class="p-8 relative -mt-12">
+                            <h3 class="header-font text-2xl font-bold text-white mb-2">Urna Mármol</h3>
+                            <p class="text-gray-400 text-sm mb-6">Pieza sólida de mármol blanco, tallada a mano. Elegancia eterna.</p>
+                        </div>
+                    </div>
+                </div>
+             </div>
+        </section>
+
+        <section id="contacto" class="py-24 bg-[--secondary-dark] relative z-10">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
+                    
+                    <div>
+                        <h2 class="header-font text-4xl md:text-5xl font-bold text-white mb-6">Estamos contigo.</h2>
+                        <p class="text-xl text-gray-400 mb-10">
+                            Disponibles las 24 horas del día para brindarte el apoyo que necesitas.
+                        </p>
+                        
+                        <div class="space-y-8">
+                            <div class="flex items-center space-x-4">
+                                <div class="bg-gray-800 p-3 rounded-full text-[#D4AF37]">
+                                    <i class="fas fa-phone-alt text-xl"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-500 uppercase">Línea Directa</p>
+                                    <p class="text-xl font-bold text-white">+52 2228762812</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start space-x-4">
+                                <div class="bg-gray-800 p-3 rounded-full text-[#D4AF37]">
+                                    <i class="fas fa-map-marker-alt text-xl"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-500 uppercase mb-1">Ubicación</p>
+                                    <p class="text-lg text-white mb-4">Puebla, Puebla.</p>
+                                    
+                                    <div class="w-full h-64 bg-gray-800 rounded-lg overflow-hidden border border-gray-700 shadow-xl">
+                                        <iframe src=""></iframe>
+                                                               
+                            <div class="pt-6">
+                                <p class="text-sm text-gray-500 uppercase mb-3">Síguenos</p>
+                                <div class="flex space-x-4">
+                                    <a href="https://www.facebook.com/people/Servicios-Funerarios-de-Jes%C3%BAs/61551069742912/" target="_blank" class="bg-[#1877F2] text-white w-12 h-12 rounded-full flex items-center justify-center hover:bg-blue-700 transition">
+                                        <i class="fab fa-facebook-f text-xl"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-black/80 backdrop-blur-sm p-8 rounded-2xl shadow-2xl border border-gray-800">
+                        <form action="#" method="POST" class="space-y-4">
+                            <div>
+                                <label class="text-sm text-gray-400">Nombre</label>
+                                <input type="text" class="w-full mt-1 bg-gray-900 border border-gray-700 rounded-lg px-4 py-3 text-white focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37] outline-none transition" placeholder="Tu nombre completo">
+                            </div>
+                            <div>
+                                <label class="text-sm text-gray-400">Teléfono</label>
+                                <input type="tel" class="w-full mt-1 bg-gray-900 border border-gray-700 rounded-lg px-4 py-3 text-white focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37] outline-none transition" placeholder="Número de contacto">
+                            </div>
+                            <div>
+                                <label class="text-sm text-gray-400">Mensaje</label>
+                                <textarea rows="3" class="w-full mt-1 bg-gray-900 border border-gray-700 rounded-lg px-4 py-3 text-white focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37] outline-none transition" placeholder="¿Cómo podemos ayudarte?"></textarea>
+                            </div>
+                            <button class="w-full bg-[#D4AF37] text-black font-bold py-3 rounded-lg hover:bg-[#F2D06B] transition duration-300">
+                                Enviar Mensaje
+                            </button>
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <footer class="bg-black border-t border-gray-900 py-12 relative z-10">
+            <div class="max-w-7xl mx-auto px-4 text-center">
+                <div class="mb-6">
+                     <span class="header-font text-2xl font-bold gold-text">ejemplo funeraria/span>
+                     <p class="text-gray-500 text-xs tracking-widest uppercase mt-2">Servicios Funerarios</p>
+                </div>
+                <div class="flex justify-center space-x-6 mb-8">
+                     <a href="https://www.facebook.com/people/Servicios-Funerarios-de-Jes%C3%BAs/61551069742912/" target="_blank" class="text-gray-400 hover:text-[#D4AF37] transition">
+                        <i class="fab fa-facebook fa-lg"></i>
+                    </a>
+                    <a href="https://wa.me/5212227050257" target="_blank" class="text-gray-400 hover:text-[#D4AF37] transition">
+                        <i class="fab fa-whatsapp fa-lg"></i>
+                    </a>
+                </div>
+                <p class="text-gray-600 text-sm">
+                    &copy; 2024 Servicios Funerarios. Todos los derechos reservados.<br>
+                    Puebla, Puebla, México.
+                </p>
+            </div>
+        </footer>
+
+        <a href="https://wa.me/5212227050257" class="whatsapp-float" target="_blank">
+            <i class="fab fa-whatsapp"></i>
+        </a>
+
+    </div>
+
+    <script>
+        // 1. Lógica del Menú Móvil
+        const btn = document.getElementById('mobile-menu-btn');
+        const menu = document.getElementById('mobile-menu');
+
+        btn.addEventListener('click', () => {
+            if (menu.classList.contains('open')) {
+                menu.classList.remove('open');
+            } else {
+                menu.classList.add('open');
+            }
+        });
+
+        // 2. Lógica de las Partículas (ALMAS - FIX DE FONDO)
+        const canvas = document.getElementById('soulCanvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let particles = [];
+
+        class Particle {
+            constructor() {
+                this.reset();
+            }
+            
+            reset() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.radius = Math.random() * 2 + 0.5; // Tamaño variable
+                this.speedY = (Math.random() - 0.5) * 0.5; // Movimiento muy suave vertical
+                this.speedX = (Math.random() - 0.5) * 0.5; // Movimiento muy suave horizontal
+                this.opacity = Math.random() * 0.5 + 0.1;
+                this.life = Math.random() * 100; // Ciclo de vida para parpadear
+            }
+
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                this.life--;
+
+                // Efecto de parpadeo suave
+                if (this.life < 0) {
+                    this.opacity = Math.random() * 0.5 + 0.1;
+                    this.life = Math.random() * 100 + 50;
+                }
+
+                // Si sale de la pantalla, reaparece en el lado opuesto
+                if(this.x < 0) this.x = width;
+                if(this.x > width) this.x = 0;
+                if(this.y < 0) this.y = height;
+                if(this.y > height) this.y = 0;
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI*2);
+                // Color dorado con opacidad variable
+                ctx.fillStyle = `rgba(212, 175, 55, ${this.opacity})`;
+                // Añadir un "brillo" alrededor
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = "rgba(212, 175, 55, 0.5)";
+                ctx.fill();
+                ctx.shadowBlur = 0; // Resetear sombra para rendimiento
+            }
+        }
+
+        function init() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            particles = [];
+            // Crear más partículas para cubrir toda la pantalla
+            for(let i=0; i<100; i++) particles.push(new Particle());
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('resize', init);
+        // Retrasar un poco la inicialización para asegurar que el DOM esté listo
+        setTimeout(() => {
+            init();
+            animate();
+        }, 100);
+    </script>
+</body>
+</html>
